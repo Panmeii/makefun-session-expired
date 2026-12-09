@@ -77,5 +77,20 @@ if (!/session has expired/i.test(text) || !/log in again/i.test(text)) {
   fail("entry does not rewrite the expired-session login notice");
 }
 
+// 8. (Parent revision, run 23:51 WIB) The bytes on disk must be exactly
+// the entry's UTF-8 bytes: no BOM, no trailing newline smuggled in, and
+// the byte length must match the intended line's byte length.
+if (text.charCodeAt(0) === 0xfeff) {
+  fail("entry.txt starts with a BOM");
+}
+const bytesOnDisk = Buffer.byteLength(text, "utf8");
+const bytesExpected = Buffer.byteLength(LINE, "utf8");
+if (bytesOnDisk !== bytesExpected) {
+  fail(`entry.txt is ${bytesOnDisk} bytes, expected ${bytesExpected}`);
+}
+if (text.endsWith("\n")) {
+  fail("entry.txt ends with a newline; the judged text must be one bare line");
+}
+
 console.log(`wrote ${outPath} (${text.length} chars, 1 line)`);
 console.log(text);
